@@ -1,0 +1,90 @@
+@PharmacyInventoryAPI_HostAddress = https://localhost:7236
+
+### View all medication
+GET {{PharmacyInventoryAPI_HostAddress}}/api/stock
+Content-Type: application/json
+
+
+### Add a medication
+POST {{PharmacyInventoryAPI_HostAddress}}/api/stock
+Content-Type: application/json
+
+{
+  "medicationName": "Amoxicillin",
+  "strength": "500mg",
+  "quantityOnHand": 100,
+  "reorderLevel": 20,
+  "expirationDate": "2027-06-30"
+}
+
+
+### Add Metformin
+POST https://localhost:7236/api/stock
+Content-Type: application/json
+
+{
+  "medicationName": "Metformin",
+  "strength": "500mg",
+  "quantityOnHand": 15,
+  "reorderLevel": 30,
+  "expirationDate": "2027-08-15"
+}
+
+### Add Atorvastatin
+POST https://localhost:7236/api/stock
+Content-Type: application/json
+
+{
+  "medicationName": "Atorvastatin",
+  "strength": "20mg",
+  "quantityOnHand": 12,
+  "reorderLevel": 25,
+  "expirationDate": "2027-07-15"
+}
+
+
+### Get medications expiring within 30 days
+GET https://localhost:7236/api/stock/expiring
+Accept: application/json
+
+###
+
+### Get medications expiring within 90 days
+GET https://localhost:7236/api/stock/expiring?days=90
+Accept: application/json
+
+###
+
+### Test invalid days parameter
+GET https://localhost:7236/api/stock/expiring?days=500
+Accept: application/json
+
+
+### Add medication approaching expiration
+POST https://localhost:7236/api/stock
+Content-Type: application/json
+
+{
+  "medicationName": "Sample Medication",
+  "strength": "10mg",
+  "quantityOnHand": 50,
+  "reorderLevel": 10,
+  "expirationDate": "2027-01-05"
+}
+
+
+### Update Metformin inventory
+PUT https://localhost:7236/api/stock/2
+Content-Type: application/json
+
+{
+  "medicationName": "Metformin",
+  "strength": "500mg",
+  "quantityOnHand": 50,
+  "reorderLevel": 30,
+  "expirationDate": "2027-08-15"
+}
+
+### Delete medication
+DELETE https://localhost:7236/api/stock/4
+Accept: application/json
