@@ -46,4 +46,11 @@ public class PharmacyApiService
 
         return response.IsSuccessStatusCode;
     }
+
+    public async Task<bool> DeleteMedicationAsync(int id)
+    {
+        var response = await _httpClient.DeleteAsync($"api/stock/{id}");
+
+        return response.IsSuccessStatusCode;
+    }
 }
