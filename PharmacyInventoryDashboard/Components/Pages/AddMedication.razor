@@ -1,0 +1,121 @@
+﻿@page "/add-medication"
+
+@using PharmacyInventoryDashboard.DTOs
+@using PharmacyInventoryDashboard.Services
+
+@inject PharmacyApiService PharmacyApi
+@inject NavigationManager Navigation
+
+<PageTitle>Add Medication</PageTitle>
+
+<div class="inventory-container">
+
+    <h2>Add Medication</h2>
+    <p>Enter medication inventory details.</p>
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div class="alert @(isSuccess ? "alert-success" : "alert-danger")">
+            @message
+        </div>
+    }
+
+    <EditForm Model="medication" OnValidSubmit="SaveMedication">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="form-group">
+            <label>Medication Name</label>
+            <InputText class="form-control"
+                       @bind-Value="medication.MedicationName" />
+        </div>
+
+        <div class="form-group">
+            <label>Strength</label>
+            <InputText class="form-control"
+                       @bind-Value="medication.Strength" />
+        </div>
+
+        <div class="form-group">
+            <label>Quantity On Hand</label>
+            <InputNumber class="form-control"
+                         @bind-Value="medication.QuantityOnHand" />
+        </div>
+
+        <div class="form-group">
+            <label>Reorder Level</label>
+            <InputNumber class="form-control"
+                         @bind-Value="medication.ReorderLevel" />
+        </div>
+
+        <div class="form-group">
+            <label>Expiration Date</label>
+            <InputDate class="form-control"
+                       @bind-Value="medication.ExpirationDate" />
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary"
+                disabled="@isSaving">
+            @(isSaving ? "Saving..." : "Save Medication")
+        </button>
+
+        <button type="button"
+                class="btn btn-secondary ms-2"
+                @onclick="GoBack">
+            Cancel
+        </button>
+
+    </EditForm>
+
+</div>
+
+@code {
+    private CreateMedicationDto medication = new()
+    {
+        ExpirationDate = DateOnly.FromDateTime(DateTime.Today.AddYears(1))
+    };
+
+    private string message = string.Empty;
+    private bool isSuccess;
+    private bool isSaving;
+
+    private async Task SaveMedication()
+    {
+        isSaving = true;
+        message = string.Empty;
+
+        try
+        {
+            var result = await PharmacyApi.CreateMedicationAsync(medication);
+
+            if (result)
+            {
+                isSuccess = true;
+                message = "Medication added successfully!";
+
+                await Task.Delay(1000);
+                Navigation.NavigateTo("/inventory");
+            }
+            else
+            {
+                isSuccess = false;
+                message = "Unable to add medication. Check the entered information.";
+            }
+        }
+        catch (Exception ex)
+        {
+            isSuccess = false;
+            message = $"Error: {ex.Message}";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/inventory");
+    }
+}

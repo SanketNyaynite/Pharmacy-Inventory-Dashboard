@@ -1,0 +1,155 @@
+﻿@page "/edit-medication/{Id:int}"
+
+@using PharmacyInventoryDashboard.Models
+@using PharmacyInventoryDashboard.DTOs
+@using PharmacyInventoryDashboard.Services
+
+@inject PharmacyApiService PharmacyApi
+@inject NavigationManager Navigation
+
+<PageTitle>Edit Medication</PageTitle>
+
+<div class="inventory-container">
+
+    <h2>Edit Medication</h2>
+    <p>Update medication inventory details.</p>
+
+    @if (isLoading)
+    {
+        <p>Loading medication...</p>
+    }
+    else if (!string.IsNullOrEmpty(message))
+    {
+        <div class="alert alert-danger">@message</div>
+    }
+    else if (medication != null)
+    {
+        <EditForm Model="medication" OnValidSubmit="SaveChanges">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <div class="form-group">
+                <label>Medication Name</label>
+                <InputText class="form-control"
+                           @bind-Value="medication.MedicationName" />
+            </div>
+
+            <div class="form-group">
+                <label>Strength</label>
+                <InputText class="form-control"
+                           @bind-Value="medication.Strength" />
+            </div>
+
+            <div class="form-group">
+                <label>Quantity On Hand</label>
+                <InputNumber class="form-control"
+                             @bind-Value="medication.QuantityOnHand" />
+            </div>
+
+            <div class="form-group">
+                <label>Reorder Level</label>
+                <InputNumber class="form-control"
+                             @bind-Value="medication.ReorderLevel" />
+            </div>
+
+            <div class="form-group">
+                <label>Expiration Date</label>
+                <InputDate class="form-control"
+                           @bind-Value="medication.ExpirationDate" />
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary"
+                    disabled="@isSaving">
+                @(isSaving ? "Updating..." : "Update Medication")
+            </button>
+
+            <button type="button"
+                    class="btn btn-secondary ms-2"
+                    @onclick="GoBack">
+                Cancel
+            </button>
+        </EditForm>
+    }
+
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private UpdateMedicationDto? medication;
+    private bool isLoading = true;
+    private bool isSaving;
+    private string message = string.Empty;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        message = string.Empty;
+
+        try
+        {
+            var existing = await PharmacyApi.GetMedicationByIdAsync(Id);
+
+            if (existing == null)
+            {
+                message = "Medication not found.";
+                return;
+            }
+
+            medication = new UpdateMedicationDto
+            {
+                MedicationName = existing.MedicationName,
+                Strength = existing.Strength,
+                QuantityOnHand = existing.QuantityOnHand,
+                ReorderLevel = existing.ReorderLevel,
+                ExpirationDate = existing.ExpirationDate
+            };
+        }
+        catch (Exception ex)
+        {
+            message = $"Unable to load medication: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task SaveChanges()
+    {
+        if (medication == null)
+            return;
+
+        isSaving = true;
+        message = string.Empty;
+
+        try
+        {
+            var result = await PharmacyApi.UpdateMedicationAsync(Id, medication);
+
+            if (result)
+            {
+                Navigation.NavigateTo("/inventory");
+            }
+            else
+            {
+                message = "Unable to update medication.";
+            }
+        }
+        catch (Exception ex)
+        {
+            message = $"Update failed: {ex.Message}";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/inventory");
+    }
+}

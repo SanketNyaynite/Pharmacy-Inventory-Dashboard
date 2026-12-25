@@ -1,0 +1,61 @@
+﻿@page "/"
+
+@using PharmacyInventoryDashboard.Models
+@using PharmacyInventoryDashboard.Services
+
+@inject PharmacyApiService PharmacyApi
+
+<PageTitle>Pharmacy Dashboard</PageTitle>
+
+<div class="dashboard-container">
+
+    <h2>Pharmacy Inventory Dashboard</h2>
+    <p class="dashboard-subtitle">
+        Overview of medication stock and inventory status.
+    </p>
+
+    @if (medications == null)
+    {
+        <p>Loading dashboard...</p>
+    }
+    else
+    {
+        <div class="summary-grid">
+
+            <div class="summary-card">
+                <h4>Total Medications</h4>
+                <h2>@medications.Count</h2>
+            </div>
+
+            <div class="summary-card">
+                <h4>Total Units</h4>
+                <h2>@medications.Sum(x => x.QuantityOnHand)</h2>
+            </div>
+
+            <div class="summary-card warning">
+                <h4>Low Stock</h4>
+                <h2>@medications.Count(x => x.QuantityOnHand <= x.ReorderLevel)</h2>
+            </div>
+
+            <div class="summary-card danger">
+                <h4>Expiring Soon</h4>
+                <h2>
+                    @medications.Count(x =>
+                    x.ExpirationDate >= DateOnly.FromDateTime(DateTime.Today) &&
+                    x.ExpirationDate <= DateOnly.FromDateTime(DateTime.Today.AddDays(30)))
+            </h2>
+        </div>
+
+    </div>
+        }
+
+</div>
+
+@code {
+    private List<MedicationStock>? medications;
+
+    protected override async Task OnInitializedAsync()
+    {
+        medications = await PharmacyApi.GetAllStockAsync();
+    }
+}

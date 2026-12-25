@@ -1,0 +1,80 @@
+﻿.inventory-container {
+    padding: 25px;
+}
+
+.inventory-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+    .inventory-header h2 {
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .inventory-header p {
+        color: #64748b;
+    }
+
+.inventory-count {
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.search-container {
+    max-width: 450px;
+    margin-bottom: 20px;
+}
+
+.table-container {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow-x: auto;
+}
+
+.inventory-table {
+    margin-bottom: 0;
+    min-width: 850px;
+}
+
+    .inventory-table th {
+        background: #f8fafc;
+        color: #475569;
+        font-size: 13px;
+        padding: 15px;
+        white-space: nowrap;
+    }
+
+    .inventory-table td {
+        padding: 15px;
+        vertical-align: middle;
+    }
+
+.status-badge {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.low-stock {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.in-stock {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.empty-message {
+    padding: 20px;
+    text-align: center;
+    color: #64748b;
+}

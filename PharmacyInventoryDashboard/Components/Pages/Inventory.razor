@@ -1,0 +1,106 @@
+﻿@page "/inventory"
+
+@using PharmacyInventoryDashboard.Models
+@using PharmacyInventoryDashboard.Services
+
+@inject PharmacyApiService PharmacyApi
+
+<PageTitle>Medication Inventory</PageTitle>
+
+<div class="inventory-container">
+
+    <div class="inventory-header">
+        <div>
+            <h2>Medication Inventory</h2>
+            <p>Manage and monitor pharmacy stock.</p>
+        </div>
+
+        <span class="inventory-count">
+            Total Records: @(medications?.Count ?? 0)
+        </span>
+    </div>
+
+    @if (medications == null)
+    {
+        <p>Loading inventory...</p>
+    }
+    else
+    {
+        <div class="search-container">
+            <input type="text"
+                   class="form-control"
+                   placeholder="Search medication name or strength..."
+                   @bind="searchText"
+                   @bind:event="oninput" />
+        </div>
+
+        <div class="table-container">
+            <table class="table inventory-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Medication</th>
+                        <th>Strength</th>
+                        <th>Quantity</th>
+                        <th>Reorder Level</th>
+                        <th>Expiration</th>
+                        <th>Stock Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var medication in FilteredMedications)
+                    {
+                        <tr>
+                            <td>@medication.Id</td>
+                            <td><strong>@medication.MedicationName</strong></td>
+                            <td>@medication.Strength</td>
+                            <td>@medication.QuantityOnHand</td>
+                            <td>@medication.ReorderLevel</td>
+                            <td>@medication.ExpirationDate.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                @if (medication.QuantityOnHand <= medication.ReorderLevel)
+                                {
+                                    <span class="status-badge low-stock">Low Stock</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge in-stock">In Stock</span>
+                                }
+                            </td>
+                            <td>
+                                <a class="btn btn-sm btn-outline-primary"
+                                   href="@($"/edit-medication/{medication.Id}")">
+                                    Edit
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (!FilteredMedications.Any())
+            {
+                <p class="empty-message">No matching medications found.</p>
+            }
+        </div>
+    }
+
+</div>
+
+@code {
+    private List<MedicationStock>? medications;
+    private string searchText = string.Empty;
+
+    private IEnumerable<MedicationStock> FilteredMedications =>
+        (medications ?? new List<MedicationStock>())
+        .Where(x =>
+            x.MedicationName.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+            x.Strength.Contains(searchText, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        medications = await PharmacyApi.GetAllStockAsync();
+    }
+}
