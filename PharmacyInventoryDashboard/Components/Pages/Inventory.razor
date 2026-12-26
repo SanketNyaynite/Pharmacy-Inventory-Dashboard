@@ -27,12 +27,25 @@
     }
     else
     {
-        <div class="search-container">
-            <input type="text"
-                   class="form-control"
-                   placeholder="Search medication name or strength..."
-                   @bind="searchText"
-                   @bind:event="oninput" />
+        <div class="inventory-filters">
+
+            <div class="search-container">
+                <input type="text"
+                       class="form-control"
+                       placeholder="Search medication name or strength..."
+                       @bind="searchText"
+                       @bind:event="oninput" />
+            </div>
+
+            <div class="filter-container">
+                <select class="form-select"
+                        @bind="stockStatusFilter">
+                    <option value="All">All Stock</option>
+                    <option value="In Stock">In Stock</option>
+                    <option value="Low Stock">Low Stock</option>
+                </select>
+            </div>
+
         </div>
 
         <div class="table-container">
@@ -104,12 +117,19 @@
 @code {
     private List<MedicationStock>? medications;
     private string searchText = string.Empty;
+    private string stockStatusFilter = "All";
 
     private IEnumerable<MedicationStock> FilteredMedications =>
-        (medications ?? new List<MedicationStock>())
-        .Where(x =>
-            x.MedicationName.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
-            x.Strength.Contains(searchText, StringComparison.OrdinalIgnoreCase));
+    (medications ?? new List<MedicationStock>())
+    .Where(x =>
+        x.MedicationName.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+        x.Strength.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+    .Where(x =>
+        stockStatusFilter == "All" ||
+        (stockStatusFilter == "Low Stock" &&
+         x.QuantityOnHand <= x.ReorderLevel) ||
+        (stockStatusFilter == "In Stock" &&
+         x.QuantityOnHand > x.ReorderLevel));
 
     protected override async Task OnInitializedAsync()
     {

@@ -78,3 +78,29 @@
     text-align: center;
     color: #64748b;
 }
+
+.inventory-filters {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    align-items: center;
+}
+
+.search-container {
+    flex: 1;
+}
+
+.filter-container {
+    width: 200px;
+}
+
+@media (max-width: 600px) {
+    .inventory-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-container {
+        width: 100%;
+    }
+}

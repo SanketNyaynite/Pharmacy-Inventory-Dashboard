@@ -67,22 +67,43 @@
 
         </div>
 
-        <div class="chart-section">
-            <h3>Medication Expiration Overview</h3>
+        <div class="charts-grid">
 
-            @if (expiredStock.Count + criticalStock.Count +
-                    warningStock.Count + upcomingStock.Count == 0)
-            {
-                <div class="alert alert-success">
-                    No expired or approaching-expiration medications found.
-                </div>
-            }
-            else
-            {
-                <div class="chart-container">
-                    <canvas id="expirationChart"></canvas>
-                </div>
-            }
+            <div class="chart-section">
+                <h3>Medication Expiration Overview</h3>
+
+                @if (expiredStock.Count + criticalStock.Count +
+                            warningStock.Count + upcomingStock.Count == 0)
+                {
+                    <div class="alert alert-success">
+                        No expired or approaching-expiration medications found.
+                    </div>
+                }
+                else
+                {
+                    <div class="chart-container">
+                        <canvas id="expirationChart"></canvas>
+                    </div>
+                }
+            </div>
+
+            <div class="chart-section">
+                <h3>Inventory Stock Distribution</h3>
+
+                @if (allMedications.Count == 0)
+                {
+                    <div class="alert alert-info">
+                        No medication records available.
+                    </div>
+                }
+                else
+                {
+                    <div class="chart-container">
+                        <canvas id="stockStatusChart"></canvas>
+                    </div>
+                }
+            </div>
+
         </div>
 
         <!-- Low Stock Alerts -->
@@ -199,6 +220,7 @@
 
     private bool isLoading = true;
     private string errorMessage = string.Empty;
+    private bool stockChartInitialized = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -247,27 +269,48 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        int totalExpirationAlerts =
-            expiredStock.Count +
-            criticalStock.Count +
-            warningStock.Count +
-            upcomingStock.Count;
+        if (isLoading || !string.IsNullOrEmpty(errorMessage))
+            return;
 
-        if (!isLoading && !chartInitialized &&
-            string.IsNullOrEmpty(errorMessage) &&
-            totalExpirationAlerts > 0)
+        if (!chartInitialized)
         {
-            await JS.InvokeVoidAsync(
-                "dashboardCharts.createExpirationChart",
-                new[]
-                {
-                expiredStock.Count,
-                criticalStock.Count,
-                warningStock.Count,
-                upcomingStock.Count
-                });
+            int totalExpirationAlerts =
+                expiredStock.Count +
+                criticalStock.Count +
+                warningStock.Count +
+                upcomingStock.Count;
+
+            if (totalExpirationAlerts > 0)
+            {
+                await JS.InvokeVoidAsync(
+                    "dashboardCharts.createExpirationChart",
+                    new[]
+                    {
+                     expiredStock.Count,
+                     criticalStock.Count,
+                     warningStock.Count,
+                     upcomingStock.Count
+                   
+                    });
+            }
 
             chartInitialized = true;
+        }
+
+        if (!stockChartInitialized && allMedications.Count > 0)
+        {
+            int lowStockCount = lowStock.Count;
+            int inStockCount = allMedications.Count - lowStockCount;
+
+            await JS.InvokeVoidAsync(
+                "dashboardCharts.createStockStatusChart",
+                new[]
+                {
+                inStockCount,
+                lowStockCount
+                });
+
+            stockChartInitialized = true;
         }
     }
 }

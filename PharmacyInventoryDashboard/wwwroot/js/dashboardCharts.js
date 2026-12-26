@@ -36,5 +36,41 @@
                 }
             }
         });
+    },
+
+    stockStatusChart: null,
+
+    createStockStatusChart: function (data) {
+        const canvas = document.getElementById('stockStatusChart');
+
+        if (!canvas) return;
+
+        if (this.stockStatusChart) {
+            this.stockStatusChart.destroy();
+        }
+
+        this.stockStatusChart = new Chart(canvas, {
+            type: 'doughnut',
+            data: {
+                labels: ['In Stock', 'Low Stock'],
+                datasets: [{
+                    data: data,
+                    backgroundColor: [
+                        '#16a34a',
+                        '#f59e0b'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
     }
 };
