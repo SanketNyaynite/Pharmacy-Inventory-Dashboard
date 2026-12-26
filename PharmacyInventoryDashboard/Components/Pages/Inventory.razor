@@ -34,12 +34,14 @@
                        class="form-control"
                        placeholder="Search medication name or strength..."
                        @bind="searchText"
-                       @bind:event="oninput" />
+                       @bind:event="oninput"
+                       @bind:after="ResetToFirstPage" />
             </div>
 
             <div class="filter-container">
                 <select class="form-select"
-                        @bind="stockStatusFilter">
+                        @bind="stockStatusFilter"
+                        @bind:after="ResetToFirstPage">
                     <option value="All">All Stock</option>
                     <option value="In Stock">In Stock</option>
                     <option value="Low Stock">Low Stock</option>
@@ -47,13 +49,24 @@
             </div>
 
             <div class="filter-container">
-                <select class="form-select" @bind="sortBy">
+                <select class="form-select" @bind="sortBy"
+                       @bind:after="ResetToFirstPage">
                     <option value="name">Medication Name (A–Z)</option>
                     <option value="name-desc">Medication Name (Z–A)</option>
                     <option value="quantity-low">Quantity (Lowest First)</option>
                     <option value="quantity-high">Quantity (Highest First)</option>
                     <option value="expiration-soon">Expiration (Soonest First)</option>
                     <option value="expiration-late">Expiration (Latest First)</option>
+                </select>
+            </div>
+
+            <div class="filter-container">
+                <select class="form-select"
+                        @bind="pageSize"
+                        @bind:after="ResetToFirstPage">
+                    <option value="10">10 per page</option>
+                    <option value="25">25 per page</option>
+                    <option value="50">50 per page</option>
                 </select>
             </div>
 
@@ -76,7 +89,7 @@
                 </thead>
 
                 <tbody>
-                    @foreach (var medication in SortedMedications)
+                    @foreach (var medication in PaginatedMedications)
                     {
                         <tr>
                             <td>@medication.Id</td>
@@ -110,6 +123,41 @@
                     }
                 </tbody>
             </table>
+
+            @if (TotalRecords > 0)
+            {
+                <div class="pagination-container">
+
+                    <div class="pagination-info">
+                        Showing
+                        @((currentPage - 1) * pageSize + 1)
+                        to
+                        @Math.Min(currentPage * pageSize, TotalRecords)
+                        of @TotalRecords records
+                    </div>
+
+                    <div class="pagination-buttons">
+
+                        <button class="btn btn-outline-primary"
+                                disabled="@(currentPage == 1)"
+                                @onclick="PreviousPage">
+                            Previous
+                        </button>
+
+                        <span class="page-number">
+                            Page @currentPage of @TotalPages
+                        </span>
+
+                        <button class="btn btn-outline-primary"
+                                disabled="@(currentPage == TotalPages)"
+                                @onclick="NextPage">
+                            Next
+                        </button>
+
+                    </div>
+
+                </div>
+            }
 
             @if (!SortedMedications.Any())
             {
@@ -192,6 +240,7 @@
             if (result)
             {
                 medications = await PharmacyApi.GetAllStockAsync();
+                currentPage = Math.Min(currentPage, TotalPages);
                 message = "Medication deleted successfully.";
             }
             else
@@ -203,5 +252,35 @@
         {
             message = $"Delete failed: {ex.Message}";
         }
+    }
+
+    private int pageSize = 10;
+    private int currentPage = 1;
+
+    private int TotalRecords => SortedMedications.Count();
+
+    private int TotalPages =>
+        Math.Max(1, (int)Math.Ceiling(TotalRecords / (double)pageSize));
+
+    private IEnumerable<MedicationStock> PaginatedMedications =>
+        SortedMedications
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize);
+
+    private void ResetToFirstPage()
+    {
+        currentPage = 1;
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+            currentPage--;
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < TotalPages)
+            currentPage++;
     }
 }
