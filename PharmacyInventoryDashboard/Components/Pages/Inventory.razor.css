@@ -91,7 +91,18 @@
 }
 
 .filter-container {
-    width: 200px;
+    width: 210px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+    .inventory-filters {
+        flex-wrap: wrap;
+    }
+
+    .search-container {
+        flex-basis: 100%;
+    }
 }
 
 @media (max-width: 600px) {

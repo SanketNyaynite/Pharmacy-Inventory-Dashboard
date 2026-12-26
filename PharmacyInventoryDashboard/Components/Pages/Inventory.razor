@@ -46,7 +46,19 @@
                 </select>
             </div>
 
+            <div class="filter-container">
+                <select class="form-select" @bind="sortBy">
+                    <option value="name">Medication Name (A–Z)</option>
+                    <option value="name-desc">Medication Name (Z–A)</option>
+                    <option value="quantity-low">Quantity (Lowest First)</option>
+                    <option value="quantity-high">Quantity (Highest First)</option>
+                    <option value="expiration-soon">Expiration (Soonest First)</option>
+                    <option value="expiration-late">Expiration (Latest First)</option>
+                </select>
+            </div>
+
         </div>
+
 
         <div class="table-container">
             <table class="table inventory-table">
@@ -64,7 +76,7 @@
                 </thead>
 
                 <tbody>
-                    @foreach (var medication in FilteredMedications)
+                    @foreach (var medication in SortedMedications)
                     {
                         <tr>
                             <td>@medication.Id</td>
@@ -99,7 +111,7 @@
                 </tbody>
             </table>
 
-            @if (!FilteredMedications.Any())
+            @if (!SortedMedications.Any())
             {
                 <p class="empty-message">No matching medications found.</p>
             }
@@ -118,6 +130,7 @@
     private List<MedicationStock>? medications;
     private string searchText = string.Empty;
     private string stockStatusFilter = "All";
+    private string sortBy = "name";
 
     private IEnumerable<MedicationStock> FilteredMedications =>
     (medications ?? new List<MedicationStock>())
@@ -130,6 +143,31 @@
          x.QuantityOnHand <= x.ReorderLevel) ||
         (stockStatusFilter == "In Stock" &&
          x.QuantityOnHand > x.ReorderLevel));
+
+    private IEnumerable<MedicationStock> SortedMedications =>
+    sortBy switch
+    {
+        "name" => FilteredMedications
+            .OrderBy(x => x.MedicationName),
+
+        "name-desc" => FilteredMedications
+            .OrderByDescending(x => x.MedicationName),
+
+        "quantity-low" => FilteredMedications
+            .OrderBy(x => x.QuantityOnHand),
+
+        "quantity-high" => FilteredMedications
+            .OrderByDescending(x => x.QuantityOnHand),
+
+        "expiration-soon" => FilteredMedications
+            .OrderBy(x => x.ExpirationDate),
+
+        "expiration-late" => FilteredMedications
+            .OrderByDescending(x => x.ExpirationDate),
+
+        _ => FilteredMedications
+            .OrderBy(x => x.MedicationName)
+    };
 
     protected override async Task OnInitializedAsync()
     {
