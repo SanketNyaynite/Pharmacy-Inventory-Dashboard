@@ -2,8 +2,11 @@
 
 @using PharmacyInventoryDashboard.Models
 @using PharmacyInventoryDashboard.Services
+@using Microsoft.JSInterop
 
 @inject PharmacyApiService PharmacyApi
+@inject IJSRuntime JS
+
 
 <PageTitle>Pharmacy Dashboard</PageTitle>
 
@@ -14,48 +17,257 @@
         Overview of medication stock and inventory status.
     </p>
 
-    @if (medications == null)
+    @if (isLoading)
     {
         <p>Loading dashboard...</p>
     }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">@errorMessage</div>
+    }
     else
     {
+        <!-- Summary Cards -->
         <div class="summary-grid">
 
             <div class="summary-card">
                 <h4>Total Medications</h4>
-                <h2>@medications.Count</h2>
+                <h2>@allMedications.Count</h2>
             </div>
 
             <div class="summary-card">
                 <h4>Total Units</h4>
-                <h2>@medications.Sum(x => x.QuantityOnHand)</h2>
+                <h2>@allMedications.Sum(x => x.QuantityOnHand)</h2>
             </div>
 
             <div class="summary-card warning">
                 <h4>Low Stock</h4>
-                <h2>@medications.Count(x => x.QuantityOnHand <= x.ReorderLevel)</h2>
+                <h2>@lowStock.Count</h2>
             </div>
 
             <div class="summary-card danger">
-                <h4>Expiring Soon</h4>
-                <h2>
-                    @medications.Count(x =>
-                    x.ExpirationDate >= DateOnly.FromDateTime(DateTime.Today) &&
-                    x.ExpirationDate <= DateOnly.FromDateTime(DateTime.Today.AddDays(30)))
-            </h2>
+                <h4>Expired</h4>
+                <h2>@expiredStock.Count</h2>
+            </div>
+
+            <div class="summary-card danger">
+                <h4>Critical (0–30 Days)</h4>
+                <h2>@criticalStock.Count</h2>
+            </div>
+
+            <div class="summary-card warning">
+                <h4>Warning (31–60 Days)</h4>
+                <h2>@warningStock.Count</h2>
+            </div>
+
+            <div class="summary-card">
+                <h4>Upcoming (61–90 Days)</h4>
+                <h2>@upcomingStock.Count</h2>
+            </div>
+
         </div>
 
-    </div>
-        }
+        <div class="chart-section">
+            <h3>Medication Expiration Overview</h3>
+
+            @if (expiredStock.Count + criticalStock.Count +
+                    warningStock.Count + upcomingStock.Count == 0)
+            {
+                <div class="alert alert-success">
+                    No expired or approaching-expiration medications found.
+                </div>
+            }
+            else
+            {
+                <div class="chart-container">
+                    <canvas id="expirationChart"></canvas>
+                </div>
+            }
+        </div>
+
+        <!-- Low Stock Alerts -->
+        <div class="alert-section">
+
+            <h3>Low Stock Alerts</h3>
+            <p>Medications that have reached or fallen below their reorder level.</p>
+
+            @if (!lowStock.Any())
+            {
+                <div class="alert alert-success">
+                    No low-stock medications found.
+                </div>
+            }
+            else
+            {
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Medication</th>
+                                <th>Strength</th>
+                                <th>Available Quantity</th>
+                                <th>Reorder Level</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in lowStock)
+                            {
+                                <tr>
+                                    <td><strong>@item.MedicationName</strong></td>
+                                    <td>@item.Strength</td>
+                                    <td>@item.QuantityOnHand</td>
+                                    <td>@item.ReorderLevel</td>
+                                    <td>
+                                        <span class="status-badge low-stock">
+                                            Low Stock
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+        </div>
+
+        <!-- Expiration Alerts -->
+        <div class="alert-section">
+
+            <h3>Expiration Alerts</h3>
+            <p>Medications approaching their expiration date.</p>
+
+            @if (!expiringStock.Any())
+            {
+                <div class="alert alert-success">
+                    No medications expiring within the next 30 days.
+                </div>
+            }
+            else
+            {
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Medication</th>
+                                <th>Strength</th>
+                                <th>Expiration Date</th>
+                                <th>Days Remaining</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in expiringStock)
+                            {
+                                var daysRemaining =
+                                item.ExpirationDate.DayNumber -
+                                DateOnly.FromDateTime(DateTime.Today).DayNumber;
+
+                                <tr>
+                                    <td><strong>@item.MedicationName</strong></td>
+                                    <td>@item.Strength</td>
+                                    <td>@item.ExpirationDate.ToString("MMM dd, yyyy")</td>
+                                    <td>@daysRemaining</td>
+                                    <td>
+                                        <span class="status-badge expiring">
+                                            Expiring Soon
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+        </div>
+    }
 
 </div>
 
 @code {
-    private List<MedicationStock>? medications;
+    private List<MedicationStock> allMedications = new();
+    private List<MedicationStock> lowStock = new();
+
+    private List<MedicationStock> expiredStock = new();
+    private List<MedicationStock> criticalStock = new();
+    private List<MedicationStock> warningStock = new();
+    private List<MedicationStock> upcomingStock = new();
+    private List<MedicationStock> expiringStock = new();
+   
+
+    private bool isLoading = true;
+    private string errorMessage = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
-        medications = await PharmacyApi.GetAllStockAsync();
+        try
+        {
+            allMedications = await PharmacyApi.GetAllStockAsync();
+            lowStock = await PharmacyApi.GetLowStockAsync();
+
+            var today = DateOnly.FromDateTime(DateTime.Today);
+
+            expiredStock = allMedications
+                .Where(x => x.ExpirationDate < today)
+                .OrderBy(x => x.ExpirationDate)
+                .ToList();
+
+            criticalStock = allMedications
+                .Where(x => x.ExpirationDate >= today &&
+                            x.ExpirationDate <= today.AddDays(30))
+                .OrderBy(x => x.ExpirationDate)
+                .ToList();
+            expiringStock = criticalStock;
+
+            warningStock = allMedications
+                .Where(x => x.ExpirationDate > today.AddDays(30) &&
+                            x.ExpirationDate <= today.AddDays(60))
+                .OrderBy(x => x.ExpirationDate)
+                .ToList();
+
+            upcomingStock = allMedications
+                .Where(x => x.ExpirationDate > today.AddDays(60) &&
+                            x.ExpirationDate <= today.AddDays(90))
+                .OrderBy(x => x.ExpirationDate)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Unable to load dashboard: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private bool chartInitialized = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        int totalExpirationAlerts =
+            expiredStock.Count +
+            criticalStock.Count +
+            warningStock.Count +
+            upcomingStock.Count;
+
+        if (!isLoading && !chartInitialized &&
+            string.IsNullOrEmpty(errorMessage) &&
+            totalExpirationAlerts > 0)
+        {
+            await JS.InvokeVoidAsync(
+                "dashboardCharts.createExpirationChart",
+                new[]
+                {
+                expiredStock.Count,
+                criticalStock.Count,
+                warningStock.Count,
+                upcomingStock.Count
+                });
+
+            chartInitialized = true;
+        }
     }
 }

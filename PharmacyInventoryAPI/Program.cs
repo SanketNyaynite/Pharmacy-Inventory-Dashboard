@@ -61,7 +61,7 @@ app.MapGet("/api/stock/{id}", async (int id, PharmacyDbContext db) =>
     return Results.Ok(medication);
 });
 
-
+// POST: Create a new medication record
 app.MapPost("/api/stock", async (
     CreateMedicationDto request,
     PharmacyDbContext db) =>
@@ -173,7 +173,7 @@ app.MapGet("/api/stock/expiring", async (
     return Results.Ok(expiringMedications);
 });
 
-
+// PUT: Update an existing medication record
 app.MapPut("/api/stock/{id}", async (
     int id,
     UpdateMedicationDto request,
@@ -226,7 +226,7 @@ app.MapPut("/api/stock/{id}", async (
     return Results.Ok(medication);
 });
 
-
+// DELETE: Remove a medication record
 app.MapDelete("/api/stock/{id}", async (
     int id,
     PharmacyDbContext db) =>
@@ -249,6 +249,19 @@ app.MapDelete("/api/stock/{id}", async (
     {
         message = "Medication deleted successfully."
     });
+});
+
+// GET: Retrieve all expired medication records
+app.MapGet("/api/stock/expired", async (PharmacyDbContext db) =>
+{
+    var today = DateOnly.FromDateTime(DateTime.Today);
+
+    var expiredStock = await db.MedicationStocks
+        .Where(x => x.ExpirationDate < today)
+        .OrderBy(x => x.ExpirationDate)
+        .ToListAsync();
+
+    return Results.Ok(expiredStock);
 });
 
 app.Run();

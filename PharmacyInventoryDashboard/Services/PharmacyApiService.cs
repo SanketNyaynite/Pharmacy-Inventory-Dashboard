@@ -53,4 +53,28 @@ public class PharmacyApiService
 
         return response.IsSuccessStatusCode;
     }
+
+    public async Task<List<MedicationStock>> GetLowStockAsync()
+    {
+        var stock = await _httpClient.GetFromJsonAsync<List<MedicationStock>>(
+            "api/stock/low-stock");
+
+        return stock ?? new List<MedicationStock>();
+    }
+
+    public async Task<List<MedicationStock>> GetExpiringStockAsync(int days)
+    {
+        var stock = await _httpClient.GetFromJsonAsync<List<MedicationStock>>(
+            $"api/stock/expiring?days={days}");
+
+        return stock ?? new List<MedicationStock>();
+    }
+
+    public async Task<List<MedicationStock>> GetExpiredStockAsync()
+    {
+        var stock = await _httpClient.GetFromJsonAsync<List<MedicationStock>>(
+            "api/stock/expired");
+
+        return stock ?? new List<MedicationStock>();
+    }
 }
