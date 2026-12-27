@@ -32,30 +32,35 @@
                 <label>Medication Name</label>
                 <InputText class="form-control"
                            @bind-Value="medication.MedicationName" />
+                           <ValidationMessage For="@(() => medication.MedicationName)" />
             </div>
 
             <div class="form-group">
                 <label>Strength</label>
                 <InputText class="form-control"
                            @bind-Value="medication.Strength" />
+                <ValidationMessage For="@(() => medication.Strength)" />
             </div>
 
             <div class="form-group">
                 <label>Quantity On Hand</label>
                 <InputNumber class="form-control"
                              @bind-Value="medication.QuantityOnHand" />
+                <ValidationMessage For="@(() => medication.QuantityOnHand)" />
             </div>
 
             <div class="form-group">
                 <label>Reorder Level</label>
                 <InputNumber class="form-control"
                              @bind-Value="medication.ReorderLevel" />
+                <ValidationMessage For="@(() => medication.ReorderLevel)" />
             </div>
 
             <div class="form-group">
                 <label>Expiration Date</label>
                 <InputDate class="form-control"
                            @bind-Value="medication.ExpirationDate" />
+                <ValidationMessage For="@(() => medication.ExpirationDate)" />
             </div>
 
             <button type="submit"
@@ -131,11 +136,13 @@
 
             if (result)
             {
+                message = "Medication updated successfully!";
+                await Task.Delay(800);
                 Navigation.NavigateTo("/inventory");
             }
             else
             {
-                message = "Unable to update medication.";
+                message = "Unable to update medication. Please try again.";
             }
         }
         catch (Exception ex)
