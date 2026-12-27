@@ -10,9 +10,9 @@ POST {{PharmacyInventoryAPI_HostAddress}}/api/stock
 Content-Type: application/json
 
 {
-  "medicationName": "Amoxicillin",
-  "strength": "500mg",
-  "quantityOnHand": 100,
+  "medicationName": "Anoxicimillin",
+  "strength": "300mg",
+  "quantityOnHand": 70,
   "reorderLevel": 20,
   "expirationDate": "2027-06-30"
 }
@@ -88,3 +88,16 @@ Content-Type: application/json
 ### Delete medication
 DELETE https://localhost:7236/api/stock/4
 Accept: application/json
+
+GET {{PharmacyInventoryAPI_HostAddress}}/api/stock
+
+###
+
+POST {{PharmacyInventoryAPI_HostAddress}}/api/stock
+Content-Type: application/json
+
+{
+  //CreateMedicationDto
+}
+
+###

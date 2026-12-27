@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PharmacyInventoryAPI.Data;
 using PharmacyInventoryAPI.Models;
 using PharmacyInventoryAPI.DTOs;
+using System.ComponentModel.DataAnnotations;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,6 +39,50 @@ using (var scope = app.Services.CreateScope())
 
 app.MapGet("/", () => "Pharmacy Inventory API is running!");
 
+static Dictionary<string, string[]> ValidateMedication<T>(T request)
+{
+    var validationResults = new List<ValidationResult>();
+
+    var context = new ValidationContext(request!);
+
+    Validator.TryValidateObject(
+        request!,
+        context,
+        validationResults,
+        validateAllProperties: true
+    );
+
+    var errors = validationResults
+        .SelectMany(result => result.MemberNames.Select(member =>
+            new
+            {
+                Member = member,
+                Error = result.ErrorMessage ?? "Invalid value."
+            }))
+        .GroupBy(x => x.Member)
+        .ToDictionary(
+            group => group.Key,
+            group => group.Select(x => x.Error).ToArray()
+        );
+
+    if (request is CreateMedicationDto create &&
+        create.ExpirationDate == default)
+    {
+        errors[nameof(create.ExpirationDate)] =
+            new[] { "Expiration date is required." };
+    }
+
+    if (request is UpdateMedicationDto update &&
+        update.ExpirationDate == default)
+    {
+        errors[nameof(update.ExpirationDate)] =
+            new[] { "Expiration date is required." };
+    }
+
+    return errors;
+}
+
+
 // GET: Retrieve all medication inventory
 app.MapGet("/api/stock", async (PharmacyDbContext db) =>
 {
@@ -66,44 +111,11 @@ app.MapPost("/api/stock", async (
     CreateMedicationDto request,
     PharmacyDbContext db) =>
 {
-    // Validate medication name
-    if (string.IsNullOrWhiteSpace(request.MedicationName))
-    {
-        return Results.BadRequest(
-            new { message = "Medication name is required." }
-        );
-    }
+    var errors = ValidateMedication(request);
 
-    // Validate strength
-    if (string.IsNullOrWhiteSpace(request.Strength))
+    if (errors.Count > 0)
     {
-        return Results.BadRequest(
-            new { message = "Medication strength is required." }
-        );
-    }
-
-    // Validate quantity
-    if (request.QuantityOnHand < 0)
-    {
-        return Results.BadRequest(
-            new { message = "Quantity cannot be negative." }
-        );
-    }
-
-    // Validate reorder level
-    if (request.ReorderLevel < 0)
-    {
-        return Results.BadRequest(
-            new { message = "Reorder level cannot be negative." }
-        );
-    }
-
-    // Validate expiration date
-    if (request.ExpirationDate == default)
-    {
-        return Results.BadRequest(
-            new { message = "Expiration date is required." }
-        );
+        return Results.ValidationProblem(errors);
     }
 
     // Create medication record
@@ -189,29 +201,11 @@ app.MapPut("/api/stock/{id}", async (
         });
     }
 
-    if (string.IsNullOrWhiteSpace(request.MedicationName) ||
-        string.IsNullOrWhiteSpace(request.Strength))
-    {
-        return Results.BadRequest(new
-        {
-            message = "Medication name and strength are required."
-        });
-    }
+    var errors = ValidateMedication(request);
 
-    if (request.QuantityOnHand < 0 || request.ReorderLevel < 0)
+    if (errors.Count > 0)
     {
-        return Results.BadRequest(new
-        {
-            message = "Quantity and reorder level cannot be negative."
-        });
-    }
-
-    if (request.ExpirationDate == default)
-    {
-        return Results.BadRequest(new
-        {
-            message = "Expiration date is required."
-        });
+        return Results.ValidationProblem(errors);
     }
 
     medication.MedicationName = request.MedicationName.Trim();

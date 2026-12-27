@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PharmacyInventoryAPI", "Pha
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PharmacyInventoryDashboard", "PharmacyInventoryDashboard\PharmacyInventoryDashboard.csproj", "{2F87A8EE-037F-4BEC-AD11-1A5F3700D1AF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PharmacyInventoryAPI.Tests", "PharmacyInventoryAPI.Tests\PharmacyInventoryAPI.Tests.csproj", "{16374169-02AE-48E9-A6F8-8B09C612BA70}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{2F87A8EE-037F-4BEC-AD11-1A5F3700D1AF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2F87A8EE-037F-4BEC-AD11-1A5F3700D1AF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2F87A8EE-037F-4BEC-AD11-1A5F3700D1AF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{16374169-02AE-48E9-A6F8-8B09C612BA70}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{16374169-02AE-48E9-A6F8-8B09C612BA70}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{16374169-02AE-48E9-A6F8-8B09C612BA70}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{16374169-02AE-48E9-A6F8-8B09C612BA70}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
