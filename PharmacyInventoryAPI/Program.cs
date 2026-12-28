@@ -259,3 +259,5 @@ app.MapGet("/api/stock/expired", async (PharmacyDbContext db) =>
 });
 
 app.Run();
+
+public partial class Program { }
