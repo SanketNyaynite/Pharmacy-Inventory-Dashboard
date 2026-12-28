@@ -258,6 +258,34 @@ app.MapGet("/api/stock/expired", async (PharmacyDbContext db) =>
     return Results.Ok(expiredStock);
 });
 
+// Health check endpoint
+app.MapGet("/health", async (PharmacyDbContext db) =>
+{
+    try
+    {
+        bool databaseConnected = await db.Database.CanConnectAsync();
+
+        if (!databaseConnected)
+        {
+            return Results.Problem(
+                title: "Database unavailable",
+                statusCode: 503);
+        }
+
+        return Results.Ok(new
+        {
+            status = "Healthy",
+            database = "Connected"
+        });
+    }
+    catch
+    {
+        return Results.Problem(
+            title: "Health check failed",
+            statusCode: 503);
+    }
+});
+
 app.Run();
 
 public partial class Program { }
