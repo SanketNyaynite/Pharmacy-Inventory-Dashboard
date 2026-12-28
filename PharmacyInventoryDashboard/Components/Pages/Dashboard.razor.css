@@ -21,29 +21,32 @@
 
 .summary-card {
     background: white;
-    padding: 25px;
+    padding: 22px;
     border-radius: 12px;
     border: 1px solid #e2e8f0;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    min-height: 120px;
 }
 
     .summary-card h4 {
         color: #64748b;
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 600;
+        margin-bottom: 12px;
     }
 
     .summary-card h2 {
         font-size: 30px;
-        margin-top: 12px;
+        font-weight: 700;
+        margin: 0;
     }
 
     .summary-card.warning {
-        border-left: 5px solid #f59e0b;
+        border-left: 4px solid #f59e0b;
     }
 
     .summary-card.danger {
-        border-left: 5px solid #ef4444;
+        border-left: 4px solid #ef4444;
     }
 
 @media (max-width: 900px) {
@@ -110,20 +113,6 @@
         color: #1e293b;
         font-weight: 700;
         margin-bottom: 20px;
-    }
-
-.chart-container {
-    position: relative;
-    height: 320px;
-    max-width: 450px;
-    height: 320px;
-    margin: 0 auto;
-}
-
-    .chart-container canvas {
-        display: block;
-        width: 100% !important;
-        height: 100% !important;
     }
 
 .charts-grid {

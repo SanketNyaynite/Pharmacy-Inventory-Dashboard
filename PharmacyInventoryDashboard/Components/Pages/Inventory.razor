@@ -12,8 +12,10 @@
 
     <div class="inventory-header">
         <div>
-            <h2>Medication Inventory</h2>
-            <p>Manage and monitor pharmacy stock.</p>
+            <h1>Medication Inventory</h1>
+            <p class="page-subtitle">
+                Manage medication records, monitor stock levels and track expiration dates.
+            </p>
         </div>
 
         <span class="inventory-count">
@@ -73,7 +75,7 @@
         </div>
 
 
-        <div class="table-container">
+        <div class="table-container table-responsive">
             <table class="table inventory-table">
                 <thead>
                     <tr>
@@ -161,7 +163,10 @@
 
             @if (!SortedMedications.Any())
             {
-                <p class="empty-message">No matching medications found.</p>
+                <div class="alert alert-light text-center my-3">
+                    <strong>No medications found.</strong>
+                    <p class="mb-0">Try changing your search or filter criteria.</p>
+                </div>
             }
             @if (!string.IsNullOrEmpty(message))
             {
