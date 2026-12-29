@@ -260,3 +260,15 @@
 
 # centralized logging/monitoring, and additional integration tests.
 
+# Add Medication-
+# Cetirizine	10mg	80	20	Dec 31, 2027
+# Medication	Strength	Quantity	Reorder Level	Expiration Date	#Expected status
+# Lisinopril	10mg	80	20	Dec 20, 2026	Expired
+# Omeprazole	20mg	15	20	Jan 10, 2027	Critical
+# Amlodipine	5mg	60	20	Jan 24, 2027	Critical
+# Cetirizine	10mg	45	15	Feb 15, 2027	Warning
+# Losartan	50mg	75	25	Mar 10, 2027	Upcoming
+# Pantoprazole	40mg	100	30	Apr 15, 2027	Outside 90 days
+
+# Amlodipine	5mg	60	20	Feb 24, 2027	In Stock
+# Amoxicillin	500mg	90	20	Jun 30, 2027

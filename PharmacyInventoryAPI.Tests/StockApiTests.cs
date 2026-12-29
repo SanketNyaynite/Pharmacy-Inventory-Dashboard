@@ -32,6 +32,44 @@ public class StockApiTests
     }
 
     [Fact]
+    public async Task GetMedicationById_WithExistingId_ReturnsMedication()
+    {
+        var medication = new
+        {
+            MedicationName = "Lookup Test",
+            Strength = "100mg",
+            QuantityOnHand = 40,
+            ReorderLevel = 10,
+            ExpirationDate = new DateOnly(2027, 12, 31)
+        };
+
+        var createResponse = await _client.PostAsJsonAsync(
+            "/api/stock",
+            medication
+        );
+
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
+
+        var created =
+            await createResponse.Content.ReadFromJsonAsync<MedicationStock>();
+
+        Assert.NotNull(created);
+
+        var getResponse = await _client.GetAsync(
+            $"/api/stock/{created.Id}"
+        );
+
+        Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+
+        var retrieved =
+            await getResponse.Content.ReadFromJsonAsync<MedicationStock>();
+
+        Assert.NotNull(retrieved);
+        Assert.Equal(created.Id, retrieved.Id);
+        Assert.Equal("Lookup Test", retrieved.MedicationName);
+    }
+
+    [Fact]
     public async Task GetLowStock_ReturnsSuccessStatusCode()
     {
         var response = await _client.GetAsync("/api/stock/low-stock");
